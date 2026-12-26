@@ -1,0 +1,71 @@
+table dim_date
+	lineageTag: 029c22ca-0552-4257-93e1-2974a8d15205
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 49c59edb-d891-4dc9-8e7e-7113fd31be6c
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7d32735e-8d90-467a-af91-477f7f5bdb0a
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		lineageTag: 72c6f845-b846-4159-b6ff-1ee5f5baf69d
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		lineageTag: 9dec6430-57e4-44a7-bda7-7be85dfb993d
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: int64
+		lineageTag: 2cb43bc8-fc02-46a4-8f24-2888d13e675c
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		lineageTag: 5b75e80a-89b3-4dd1-8d4c-54d2131dcef8
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column year_month
+		dataType: string
+		lineageTag: 1cd8bb34-718f-4c20-9d37-feed96961c6c
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column day_name
+		dataType: string
+		lineageTag: ae27d219-c74e-45f2-a5c0-ffe46397b923
+		summarizeBy: none
+		sourceColumn: day_name
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: dc8778f7-1535-49b5-b597-ae96edad42a3
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "olist_gold", Kind = "Schema"]}[Data],
+				    Data = Schema{[Name = "dim_date", Kind = "Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"date_key", Int64.Type}, {"date", type datetime}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"day_name", type text}, {"is_weekend", type logical}})
+				in
+				    Typed
+

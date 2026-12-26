@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Olist Sales"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "818a56c4-6073-5790-a925-48c35859675e"
+  }
+}

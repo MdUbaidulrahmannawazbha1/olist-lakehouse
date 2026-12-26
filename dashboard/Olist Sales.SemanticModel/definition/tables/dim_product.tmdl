@@ -1,0 +1,52 @@
+table dim_product
+	lineageTag: 930ffe27-d11c-4059-acfa-37c389ef5eed
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: a2723c43-2ef7-485b-8130-d81795797feb
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column product_id
+		dataType: string
+		lineageTag: 37c163f1-8f2f-4f36-b2fa-6379ff6cf028
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column category
+		dataType: string
+		lineageTag: 919bf214-bf96-4887-90b4-b349ab7e2163
+		summarizeBy: none
+		sourceColumn: category
+
+	column weight_g
+		dataType: int64
+		lineageTag: d7c37b27-0012-43b2-ac6d-b288f4e05af2
+		summarizeBy: none
+		sourceColumn: weight_g
+
+	column volume_cm3
+		dataType: int64
+		lineageTag: d2a0a49f-292c-4b40-989a-780dc6d0e599
+		summarizeBy: none
+		sourceColumn: volume_cm3
+
+	column photos
+		dataType: int64
+		lineageTag: 4e13df22-e106-4379-8ded-5f616beef862
+		summarizeBy: none
+		sourceColumn: photos
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "olist_gold", Kind = "Schema"]}[Data],
+				    Data = Schema{[Name = "dim_product", Kind = "Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"product_key", Int64.Type}, {"product_id", type text}, {"category", type text}, {"weight_g", Int64.Type}, {"volume_cm3", Int64.Type}, {"photos", Int64.Type}})
+				in
+				    Typed
+

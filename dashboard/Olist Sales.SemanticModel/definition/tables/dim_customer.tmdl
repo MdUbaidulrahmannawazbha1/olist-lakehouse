@@ -1,0 +1,73 @@
+table dim_customer
+	lineageTag: b37baa33-d8b6-4057-90ba-e9ea00e7013b
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: dba64373-da02-4b15-9c74-f286552d02bc
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 1b640855-8dfb-48e6-a3a0-e2ea8013a9de
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column zip_code_prefix
+		dataType: string
+		lineageTag: c7a8bc69-6609-469a-b94a-d9e1584e6f8f
+		summarizeBy: none
+		sourceColumn: zip_code_prefix
+
+	column city
+		dataType: string
+		lineageTag: d6cb70b8-e161-4774-ae2f-d1c242ad3503
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: e39c71a4-f21e-42f9-bc3f-214bcbf3fbf7
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+	column valid_from
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 422b8239-1ad4-41f5-8b52-d93e459feb31
+		summarizeBy: none
+		sourceColumn: valid_from
+
+	column valid_to
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f28a62f0-c034-4fb1-84a4-3a2ee83ee541
+		summarizeBy: none
+		sourceColumn: valid_to
+
+	column is_current
+		dataType: boolean
+		lineageTag: d382b461-a951-48f6-837d-270f95492b26
+		summarizeBy: none
+		sourceColumn: is_current
+
+	column version
+		dataType: int64
+		lineageTag: da556f91-46eb-4bd0-8a65-0648ac1c47d1
+		summarizeBy: none
+		sourceColumn: version
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "olist_gold", Kind = "Schema"]}[Data],
+				    Data = Schema{[Name = "dim_customer", Kind = "Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"customer_key", Int64.Type}, {"customer_unique_id", type text}, {"zip_code_prefix", type text}, {"city", type text}, {"state", type text}, {"valid_from", type datetime}, {"valid_to", type datetime}, {"is_current", type logical}, {"version", Int64.Type}})
+				in
+				    Typed
+

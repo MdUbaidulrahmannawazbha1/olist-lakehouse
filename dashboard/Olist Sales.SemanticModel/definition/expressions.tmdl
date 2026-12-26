@@ -1,0 +1,10 @@
+expression ServerHostname = "YOUR-WORKSPACE.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 19ba5bae-ac8e-471d-ab67-a62ba752679a
+
+	annotation PBI_ResultType = Text
+
+expression HttpPath = "/sql/1.0/warehouses/YOUR-WAREHOUSE-ID" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 37802b50-09e9-4225-9810-0375c45169ef
+
+	annotation PBI_ResultType = Text
+

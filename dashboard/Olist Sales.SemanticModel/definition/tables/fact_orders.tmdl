@@ -1,0 +1,127 @@
+table fact_orders
+	lineageTag: 4662add8-628c-4cb5-973f-483b004486db
+
+	/// Item price without freight. Excludes cancelled and unavailable orders.
+	measure Revenue = CALCULATE(SUM(fact_order_items[price]), fact_order_items[is_sale] = TRUE())
+		formatString: #,0.00
+		lineageTag: 21096b4c-602c-404c-82d0-3fbf3ce69d44
+
+	/// Orders, excluding cancelled and unavailable.
+	measure Orders = CALCULATE(COUNTROWS(fact_orders), fact_orders[is_sale] = TRUE())
+		formatString: #,0
+		lineageTag: 59885cba-54c9-4bcd-9d50-e10268f74e72
+
+	/// Revenue per order.
+	measure 'Average Order Value' = DIVIDE(CALCULATE(SUM(fact_orders[items_value]), fact_orders[is_sale] = TRUE()), [Orders])
+		formatString: #,0.00
+		lineageTag: 893c07c3-985d-4179-8aa0-b7a713ebefa7
+
+	/// Average review score, from 1 to 5.
+	measure 'Average Review' = CALCULATE(AVERAGE(fact_orders[review_score]), fact_orders[is_sale] = TRUE())
+		formatString: 0.00
+		lineageTag: d3dfa264-4589-4ef6-a967-f9f8451cbb66
+
+	/// Share of delivered orders that arrived after the estimated date.
+	measure 'Late %' = DIVIDE(CALCULATE([Orders], fact_orders[is_late] = TRUE()), CALCULATE([Orders], NOT ISBLANK(fact_orders[is_late])))
+		formatString: 0.0%
+		lineageTag: 98bf718a-ab72-4426-96a0-533493789cdf
+
+	column order_id
+		dataType: string
+		lineageTag: d6ed19ad-1ad9-4e5b-a55b-62b0949e58c6
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 6d37176a-04ef-48e5-bfc0-9b05c35b90a1
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: 40c3ca88-ccc7-4577-ab25-1f175f18ae85
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column order_status
+		dataType: string
+		lineageTag: 07228cfd-d04c-4baf-a4a7-3c2e204638ff
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column is_sale
+		dataType: boolean
+		lineageTag: 2affc8d4-0f78-427f-9c2b-dffce380e072
+		summarizeBy: none
+		sourceColumn: is_sale
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 9099a180-8bbd-4d43-91de-bd9b06ee509b
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column item_count
+		dataType: int64
+		lineageTag: 06489756-1355-43f6-94fd-91adf687d0af
+		summarizeBy: none
+		sourceColumn: item_count
+
+	column items_value
+		dataType: decimal
+		lineageTag: fb26cbf4-be86-433b-95e1-3cf4731d48f1
+		summarizeBy: none
+		sourceColumn: items_value
+
+	column freight_value
+		dataType: decimal
+		lineageTag: 1ba42ccd-a05c-4244-a0df-2cbf2cbf7ec9
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column payment_value
+		dataType: decimal
+		lineageTag: d9b2d5b3-9027-4b85-8fd0-3e3e7d7f064f
+		summarizeBy: none
+		sourceColumn: payment_value
+
+	column max_installments
+		dataType: int64
+		lineageTag: 7930f284-8117-4d99-8ca0-14a8ce2af981
+		summarizeBy: none
+		sourceColumn: max_installments
+
+	column review_score
+		dataType: double
+		lineageTag: 0c6bf1c8-2384-4b8f-95fb-72e26e20476e
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column delivery_days
+		dataType: int64
+		lineageTag: d5975c48-639e-4ae4-9171-15a5cc486799
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column is_late
+		dataType: boolean
+		lineageTag: d201e287-87f0-4517-b469-9f8e94643ae9
+		summarizeBy: none
+		sourceColumn: is_late
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "olist_gold", Kind = "Schema"]}[Data],
+				    Data = Schema{[Name = "fact_orders", Kind = "Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"order_id", type text}, {"date_key", Int64.Type}, {"customer_key", Int64.Type}, {"order_status", type text}, {"is_sale", type logical}, {"order_purchase_timestamp", type datetime}, {"item_count", Int64.Type}, {"items_value", Currency.Type}, {"freight_value", Currency.Type}, {"payment_value", Currency.Type}, {"max_installments", Int64.Type}, {"review_score", type number}, {"delivery_days", Int64.Type}, {"is_late", type logical}})
+				in
+				    Typed
+

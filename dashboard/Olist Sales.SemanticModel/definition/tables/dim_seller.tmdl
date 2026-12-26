@@ -1,0 +1,48 @@
+table dim_seller
+	lineageTag: b7e13a1c-c93a-4db3-ab65-3c2736a3c749
+
+	column seller_key
+		dataType: int64
+		isHidden
+		lineageTag: 1f1e604d-7196-47ce-b2cb-a0d1e7395efd
+		summarizeBy: none
+		sourceColumn: seller_key
+
+	column seller_id
+		dataType: string
+		lineageTag: eabfcfc6-e6d9-4b9c-bbc5-67aed869bc73
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column zip_code_prefix
+		dataType: string
+		lineageTag: 6d91a6e5-2658-4c6f-ad82-0ddc23523702
+		summarizeBy: none
+		sourceColumn: zip_code_prefix
+
+	column city
+		dataType: string
+		lineageTag: 1eed0b6f-eae9-461a-a785-6821dfbe3e09
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: e3f60f01-495e-484c-b1d0-d4f42647f36f
+		summarizeBy: none
+		sourceColumn: state
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "olist_gold", Kind = "Schema"]}[Data],
+				    Data = Schema{[Name = "dim_seller", Kind = "Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"seller_key", Int64.Type}, {"seller_id", type text}, {"zip_code_prefix", type text}, {"city", type text}, {"state", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,73 @@
+table fact_order_items
+	lineageTag: ac776dd8-5676-4a9e-9e60-77f19a78fcb7
+
+	column order_id
+		dataType: string
+		lineageTag: ef3e12be-fa15-4399-8c48-acaacf01a652
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		lineageTag: 84bb03d1-5b1d-48ff-a323-a20fdd4feeb1
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: ae10dfdd-a949-4512-b8ee-84d04daac9bb
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: deb245d8-293f-46b0-977d-18b2bf2093ff
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: d92bdf53-66c9-4f3f-9ef0-97ae37e7c62d
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column seller_key
+		dataType: int64
+		isHidden
+		lineageTag: c463e47d-122e-4e15-ba68-781258f6ab00
+		summarizeBy: none
+		sourceColumn: seller_key
+
+	column is_sale
+		dataType: boolean
+		lineageTag: 6013c929-359e-4654-8de1-6953d4609c7b
+		summarizeBy: none
+		sourceColumn: is_sale
+
+	column price
+		dataType: decimal
+		lineageTag: 2009e0de-2c69-4c33-96ab-171bee90fd3a
+		summarizeBy: none
+		sourceColumn: price
+
+	column freight_value
+		dataType: decimal
+		lineageTag: 136a3492-1e13-4c9a-93dd-f9f410ca7c08
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	partition fact_order_items = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "olist_gold", Kind = "Schema"]}[Data],
+				    Data = Schema{[Name = "fact_order_items", Kind = "Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"date_key", Int64.Type}, {"customer_key", Int64.Type}, {"product_key", Int64.Type}, {"seller_key", Int64.Type}, {"is_sale", type logical}, {"price", Currency.Type}, {"freight_value", Currency.Type}})
+				in
+				    Typed
+
